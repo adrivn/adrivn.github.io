@@ -28,6 +28,6 @@ jobs:
       - run: bun --bun run check
       - run: bun run test
       - run: bun run test:build
-      - run: bun --bun run build --site https://example.test
+      - run: bun --bun run build --site https://adrianmont.es
       - run: bun --bun run verify:output
       - run: bun --bun run lint:html
