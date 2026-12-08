@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { formatDate, getPosts, isoDate, type Post } from './_posts.ts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map(post => ({ params: { id: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+interface Props { post: Post }
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+---
+
+<Layout lang="es" title={post.data.title} description={post.data.description} article={{ published: post.data.date }}>
+  <main>
+    <article>
+      <h1>{post.data.title}</h1>
+      <p><time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time></p>
+      <Content />
+    </article>
+    <p><a href={`${home}#blog`}>Volver al blog</a></p>
+  </main>
+</Layout>

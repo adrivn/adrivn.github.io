@@ -6,7 +6,7 @@ import { readBuildReceipt } from '../../src/integrations/receipt.ts';
 import { verifyOutput } from '../../scripts/verify-output.ts';
 import { createBuildFixture } from './build-fixture.ts';
 
-export const project = new URL('../../', import.meta.url);
+const project = new URL('../../', import.meta.url);
 const lintScript = fileURLToPath(new URL('scripts/lint-html.ts', project));
 
 /** A fixture holding a copy of the project's own config, src/ and public/. */

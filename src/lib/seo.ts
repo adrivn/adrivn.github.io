@@ -1,5 +1,5 @@
 import type { Thing } from 'schema-dts';
-import { graph, serializeJsonLd, softwareSourceCodeNode, websiteNode } from './structured-data.ts';
+import { blogPostingNode, graph, serializeJsonLd, softwareSourceCodeNode, websiteNode } from './structured-data.ts';
 
 export type Direction = 'ltr' | 'rtl' | 'auto';
 
@@ -11,6 +11,8 @@ export interface LayoutProps {
   description: string;
   home?: boolean;
   sourceCode?: boolean;
+  /** Marks the page as a blog post published on this date; adds BlogPosting data. */
+  article?: { published: Date };
   lang?: string;
   dir?: Direction;
   canonical?: string | false;
@@ -163,6 +165,8 @@ export interface StructuredDataInput {
   lang: string;
   home: boolean;
   sourceCode: boolean;
+  /** A blog post: its headline, summary, publication date and share image. */
+  article?: { headline: string; description: string; published: Date; image?: string | undefined } | undefined;
   author?: Person | undefined;
   repository?: string | undefined;
   license?: string | undefined;
@@ -173,7 +177,8 @@ export interface StructuredDataInput {
  * The homepage carries a WebSite with the author as publisher. A page that
  * presents the repository's code, such as a template's homepage, opts in to a
  * SoftwareSourceCode node with `sourceCode`; it needs a repository to point at.
- * Without an author, neither node credits anyone.
+ * A blog post carries a BlogPosting dated on its publication day.
+ * Without an author, no node credits anyone.
  */
 export function getStructuredData(input: StructuredDataInput): string | undefined {
   const nodes: Exclude<Thing, string>[] = [];
@@ -184,6 +189,13 @@ export function getStructuredData(input: StructuredDataInput): string | undefine
     nodes.push(softwareSourceCodeNode({
       url: input.url, name: input.siteName, codeRepository: input.repository,
       programmingLanguage: ['TypeScript', 'Astro'], license: input.license, author: input.author,
+    }));
+  }
+  if (input.article) {
+    nodes.push(blogPostingNode({
+      url: input.url, headline: input.article.headline, description: input.article.description,
+      datePublished: input.article.published.toISOString().slice(0, 10),
+      inLanguage: input.lang, image: input.article.image, author: input.author,
     }));
   }
   return nodes.length ? serializeJsonLd(graph(...nodes)) : undefined;
@@ -206,6 +218,11 @@ export async function resolveSeo(props: LayoutProps, context: SeoContext): Promi
   }
   if (props.sourceCode !== undefined && typeof props.sourceCode !== 'boolean') {
     throw new Error('sourceCode must be a boolean.');
+  }
+  const article = props.article;
+  if (article !== undefined && (article === null || typeof article !== 'object'
+    || !(article.published instanceof Date) || Number.isNaN(article.published.getTime()))) {
+    throw new Error('article must be an object with a valid published Date.');
   }
   const siteName = context.siteName === undefined
     ? undefined : requiredText(context.siteName, 'siteConfig.name');
@@ -256,11 +273,6 @@ export async function resolveSeo(props: LayoutProps, context: SeoContext): Promi
     seo.canonicalUrl = props.canonical === undefined
       ? pageUrl : resolveProjectUrl(props.canonical, origin, context.base, 'canonical');
   }
-  const jsonLd = siteName === undefined ? undefined : getStructuredData({
-    url: seo.canonicalUrl ?? pageUrl, siteName, lang, home, sourceCode: props.sourceCode ?? false,
-    author, repository, license,
-  });
-  if (jsonLd !== undefined) seo.jsonLd = jsonLd;
   let imageUrl: string | undefined;
   if (src !== undefined) {
     imageUrl = resolveProjectUrl(src, origin, context.base, 'image');
@@ -272,5 +284,11 @@ export async function resolveSeo(props: LayoutProps, context: SeoContext): Promi
     seo.social = { url: seo.canonicalUrl ?? pageUrl, imageUrl };
     if (alt !== undefined) seo.social.imageAlt = alt;
   }
+  const jsonLd = siteName === undefined ? undefined : getStructuredData({
+    url: seo.canonicalUrl ?? pageUrl, siteName, lang, home, sourceCode: props.sourceCode ?? false,
+    article: article && { headline: pageTitle, description, published: article.published, image: imageUrl },
+    author, repository, license,
+  });
+  if (jsonLd !== undefined) seo.jsonLd = jsonLd;
   return seo;
 }

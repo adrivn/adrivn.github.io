@@ -2,11 +2,11 @@
 // own: search engines read one page at a time, so a node that credits a person
 // repeats the name and url inline rather than relying on another page.
 //
-// Add builders here for the types your content calls for (Article,
-// BreadcrumbList). FAQ and HowTo are not worth adding: Google no longer shows
+// Add builders here for the types your content calls for (BreadcrumbList,
+// for example). FAQ and HowTo are not worth adding: Google no longer shows
 // those results.
 
-import type { Graph, Person, SoftwareSourceCode, Thing, WebSite } from 'schema-dts';
+import type { BlogPosting, Graph, Person, SoftwareSourceCode, Thing, WebSite } from 'schema-dts';
 
 type Node<T> = Exclude<T, string>;
 
@@ -64,6 +64,30 @@ export function softwareSourceCodeNode(input: SoftwareSourceCodeInput): Node<Sof
     name: input.name, codeRepository: input.codeRepository,
     ...(input.programmingLanguage ? { programmingLanguage: input.programmingLanguage } : {}),
     ...(input.license ? { license: `https://spdx.org/licenses/${input.license}.html` } : {}),
+    ...(input.author ? { author: personReference(input.author) } : {}),
+  };
+}
+
+export interface BlogPostingInput {
+  /** The post's URL; the node's @id is this URL with #article. */
+  url: string;
+  headline: string;
+  description: string;
+  /** ISO 8601 date, such as 2026-12-08. */
+  datePublished: string;
+  inLanguage?: string | undefined;
+  /** Absolute URL of the image that represents the post. */
+  image?: string | undefined;
+  author?: PersonRef | undefined;
+}
+
+/** A blog post, which Google reads for article results: headline, date, image and author. */
+export function blogPostingNode(input: BlogPostingInput): Node<BlogPosting> {
+  return {
+    '@type': 'BlogPosting', '@id': nodeId(input.url, 'article'), url: input.url, mainEntityOfPage: input.url,
+    headline: input.headline, description: input.description, datePublished: input.datePublished,
+    ...(input.inLanguage ? { inLanguage: input.inLanguage } : {}),
+    ...(input.image ? { image: input.image } : {}),
     ...(input.author ? { author: personReference(input.author) } : {}),
   };
 }

@@ -33,6 +33,7 @@ const seo = await resolveSeo(Astro.props, {
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={seo.description} />
     {seo.canonicalUrl && <link rel="canonical" href={seo.canonicalUrl} />}
+    <link rel="alternate" type="application/rss+xml" title={siteConfig.name} href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/rss.xml`} />
     {seo.robotsNoindex && <meta name="robots" content="noindex" />}
     {seo.social && (
       <>
@@ -53,9 +54,9 @@ const seo = await resolveSeo(Astro.props, {
     {(seo.author || seo.repository) && (
       <footer>
         <p>
-          {seo.author && <>By <a href={seo.author.url}>{seo.author.name}</a></>}
+          {seo.author && <>Por <a href={seo.author.url}>{seo.author.name}</a></>}
           {seo.author && seo.repository && ' · '}
-          {seo.repository && <a href={seo.repository}>Source code</a>}
+          {seo.repository && <a href={seo.repository}>Código fuente</a>}
         </p>
       </footer>
     )}

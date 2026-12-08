@@ -14,9 +14,8 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  name: 'Astro Minimal Template',
-  author: { name: 'Your Name', url: 'https://example.com/' },
-  repository: 'https://github.com/cevdetch/astro-minimal-template',
+  name: 'AM website',
+  author: { name: 'Adrian Montes', url: 'https://adrianmont.es/' },
   license: 'MIT',
   socialImages: true,
 };

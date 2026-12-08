@@ -1,9 +1,9 @@
-# Astro Minimal Template
+# AM website
 
-A minimal Astro starter with strictest TypeScript, shared page metadata and
-replaceable neutral assets. Start with `src/pages/index.astro` and add pages as
-your project grows. The default page uses browser-native styling and fonts,
-with no application JavaScript, author CSS or downloaded webfont.
+Personal one-page site, an about section and a blog, built with Astro from
+[Astro Minimal Template](https://github.com/cevdetch/astro-minimal-template).
+The pages use browser-native styling and fonts, with no application
+JavaScript, author CSS or downloaded webfont.
 
 ## Requirements
 
@@ -11,17 +11,6 @@ with no application JavaScript, author CSS or downloaded webfont.
 - Bun 1.4.5, pinned in `package.json`
 
 ## Setup
-
-Create a project from this template with the Astro CLI:
-
-```sh
-bun create astro@latest --template cevdetch/astro-minimal-template
-```
-
-Or create a repository with [Use this template](https://github.com/cevdetch/astro-minimal-template/generate),
-then clone your copy.
-
-Run these commands from the project root:
 
 ```sh
 bun install --frozen-lockfile
@@ -31,26 +20,44 @@ bun run dev --background
 Open the local URL from the server output. Use `bun run dev status`,
 `bun run dev logs`, and `bun run dev stop` to manage the background server.
 
-## Make it yours
+## Content
 
-1. Set your production `site` in `astro.config.mjs`, or pass it with `--site`
-   when building. See [Production URL](#production-url).
-2. Replace the site name, author and repository in `src/config.ts`. See
-   [Site identity](#site-identity).
-3. Rewrite `src/pages/index.astro` and add your own routes in `src/pages/`, each
-   with a title and description. See [Page metadata](#page-metadata).
-4. Replace the icons in `public/`. See [Starter assets](#starter-assets).
-5. Delete `src/pages/docs/` and the documentation section of
-   `src/pages/index.astro` when you no longer need the guides. They describe
-   the starter, not your project; the sitemap drops them on the next build.
-   The tests in `tests/demo/` cover only this demo content and skip themselves
-   once it is gone; delete them with the guides.
-6. Run `bun run verify` with your `site` configured, then deploy.
+| File | What it holds |
+| --- | --- |
+| `src/pages/index.astro` | The only page: the about text and the list of posts |
+| `src/content/blog/*.md` | One Markdown file per post |
+| `src/pages/blog/[id].astro` | The page each post renders into, at `/blog/<file name>/` |
+| `src/pages/404.astro` | The not-found page |
+| `src/config.ts` | Site name, author and repository |
 
-The guides in `src/pages/docs/` are published at
-[astro-minimal-template.pages.dev/docs/](https://astro-minimal-template.pages.dev/docs/).
-They cover the metadata defaults, the build checks, deploying to Cloudflare
-Pages and these steps in more detail.
+Write the about text directly in `src/pages/index.astro`. To publish a post,
+add a Markdown file to `src/content/blog/` with this front matter:
+
+```md
+---
+title: Post title
+description: One or two sentences for search results and link previews.
+date: 2026-12-08
+draft: false
+---
+
+Post body in Markdown.
+```
+
+The file name becomes the URL: `mi-entrada.md` is published at
+`/blog/mi-entrada/`. `title`, `description` and `date` are required;
+`draft` is optional. The homepage lists posts newest first. `draft: true`
+keeps a post out of production builds while the development server still
+shows it. The schema lives in `src/content.config.ts`.
+
+The RSS feed at `/rss.xml`, built by `src/pages/rss.xml.ts`, lists the same
+posts with their title, description and date. Every page announces it with a
+`<link rel="alternate">` in its head, and the homepage links to it below the
+post list. Each post also carries `BlogPosting` structured data; see
+[Blog post data](#blog-post-data).
+
+The pages are in Spanish: each one passes `lang="es"` to the layout, and
+`src/pages/blog/_posts.ts` formats the dates.
 
 ## SEO checklist
 
@@ -63,7 +70,8 @@ What the starter does for search engines on every build:
 - Adds Open Graph tags, a 1200×630 title card and
   `twitter:card="summary_large_image"` to each eligible page.
 - Adds `WebSite` structured data to the homepage, with the author as publisher,
-  and `SoftwareSourceCode` data to a page that opts in with `sourceCode`.
+  `BlogPosting` data to each blog post, and `SoftwareSourceCode` data to a page
+  that opts in with `sourceCode`.
 - Generates a sitemap index that lists only indexable pages, and a robots.txt
   that allows crawling and names the sitemap.
 - Serves a `noindex` 404 page, and can mark single pages or a whole preview
@@ -73,13 +81,12 @@ What the starter does for search engines on every build:
 
 What you still have to do:
 
-- Set the production `site`; the build fails without it.
+- Keep `site` in `astro.config.mjs` set to the production origin; the build
+  fails without it.
 - Write a distinct title and a one- or two-sentence description for every
   page, and give the homepage a `home` title that says what the site does.
-- Set `name`, `author`, `repository` and `license` in `src/config.ts`, or
-  delete the lines you do not want. The starter ships a placeholder author.
-- Remove `sourceCode` from the homepage's layout unless the homepage presents
-  your repository's code.
+- Keep `name`, `author`, `repository` and `license` in `src/config.ts` up to
+  date, or delete the lines you do not want.
 - Check the generated title cards, or supply a manual `image` where a picture
   says more.
 - After the first deployment, add the site to Google Search Console and Bing
@@ -108,10 +115,9 @@ build command alone does not run the type checker or tests.
 
 ## Production URL
 
-Uncomment `site` in `astro.config.mjs` and replace `https://example.com` with your
-production origin before building, or supply it with `--site`. The starter keeps
-this value unset so copied projects do not inherit another site's canonical URLs.
-Preserve the existing imports and integration order:
+`site` in `astro.config.mjs` holds the production origin, `https://adrianmont.es`.
+Change it there, or supply another origin with `--site`. Preserve the existing
+imports and integration order:
 
 ```js
 export default defineConfig({
@@ -165,7 +171,7 @@ Use these build settings, replacing the example origin:
 
 | Setting | Value |
 | --- | --- |
-| Production branch | `main` |
+| Production branch | `master` |
 | Build command | `bun run build --site https://example.com && bun run verify:output && bun run lint:html` |
 | Build output directory | `dist` |
 | `NODE_VERSION` | `24.8.0` |
@@ -195,8 +201,8 @@ export const siteConfig: SiteConfig = {
 ```
 
 `name` goes into every page title, as described under [Titles](#titles). Every
-Layout page ends with a plain footer: "By" and a link to `author.url`, then a link to
-`repository`. The homepage also carries
+Layout page ends with a plain footer: "Por" and a link to `author.url`, then a
+"Código fuente" link to `repository`. The homepage also carries
 [`WebSite` structured data](https://developers.google.com/search/docs/appearance/site-names)
 with the site name, its URL, the page language and the author as publisher, in
 one `@graph`:
@@ -228,16 +234,13 @@ one description of you. Each node repeats the name and URL, because search
 engines read one page at a time. Both URLs must be absolute HTTP(S) URLs;
 invalid values fail the build.
 
-The starter ships a placeholder author, `Your Name` at `https://example.com/`.
-Replace it with your own name and site before you deploy.
-
 Delete the `author` line to drop the credit and the publisher, or the
 `repository` line to drop the source link. With neither, the layout renders no
 footer. The structured data itself needs only `name` and `site`.
 
 ### Source code data
 
-The starter's own homepage is about its code, so it passes `sourceCode` to the
+A page that presents the repository's code can pass `sourceCode` to the
 layout. That adds a `SoftwareSourceCode` node to the page's graph, with
 `repository` as `codeRepository`, TypeScript and Astro as languages, `license`
 as an SPDX URL and the author:
@@ -256,16 +259,38 @@ as an SPDX URL and the author:
 }
 ```
 
-A copy of the starter is usually a site, not a template, and its homepage
-describes the site's content rather than its source. Remove `sourceCode` from
-`src/pages/index.astro` in that case; keeping `repository` for the footer link
-does not add the node. Keep it if your homepage does present your code, such as
-a library's or another template's. Without `repository`, `sourceCode` adds
+This site's homepage describes the site rather than its source, so it does not
+pass `sourceCode`, and the config sets no `repository`. Without `repository`, `sourceCode` adds
 nothing. `license` takes one SPDX identifier, such as `MIT`; delete it to leave
 the licence out.
 
-No page carries a generic `WebPage` node, and the guides in `src/pages/docs/`
-carry no article data because they have no publication dates.
+No page carries a generic `WebPage` node.
+
+### Blog post data
+
+Each post passes `article={{ published: post.data.date }}` to the layout. That
+adds a `BlogPosting` node with the post's title as headline, its description,
+the publication day, the page language, the share image when the page has one,
+and the author:
+
+```json
+{
+  "@type": "BlogPosting",
+  "@id": "https://adrianmont.es/blog/hola-mundo/#article",
+  "url": "https://adrianmont.es/blog/hola-mundo/",
+  "mainEntityOfPage": "https://adrianmont.es/blog/hola-mundo/",
+  "headline": "Hola, mundo",
+  "description": "Primera entrada del blog.",
+  "datePublished": "2026-12-08",
+  "inLanguage": "es",
+  "image": "https://adrianmont.es/_social/<hash>.png",
+  "author": { "@type": "Person", "@id": "https://adrianmont.es/#person", "name": "Adrian Montes", "url": "https://adrianmont.es/" }
+}
+```
+
+The headline is the page title without the site name. Google reads this node
+for article results; check a deployed post with the
+[Rich Results Test](https://search.google.com/test/rich-results).
 
 ## Page metadata
 
@@ -292,6 +317,7 @@ import Layout from '../layouts/Layout.astro';
 | `description` | `string`, required | HTML description and, when an image exists, Open Graph description |
 | `home` | `boolean` | Defaults to `false`; `true` puts the site name first and adds `WebSite` structured data, for the homepage |
 | `sourceCode` | `boolean` | Defaults to `false`; `true` adds `SoftwareSourceCode` data for `repository`, for a page that presents the code |
+| `article` | `{ published: Date }` | Omitted by default; marks a blog post and adds `BlogPosting` data dated on `published` |
 | `lang` | `string` | Defaults to `en`; supply a nonblank language tag |
 | `dir` | `'ltr' \| 'rtl' \| 'auto'` | Omitted by default; set direction when needed |
 | `canonical` | `string \| false` | Defaults to the production page URL; override it or pass `false` to omit the link |

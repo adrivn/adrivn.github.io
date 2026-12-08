@@ -11,7 +11,7 @@
     "dev": "astro dev",
     "check": "astro check",
     "test": "bun test tests/unit",
-    "test:build": "node --test 'tests/build/*.test.ts' 'tests/demo/*.test.ts'",
+    "test:build": "node --test 'tests/build/*.test.ts'",
     "build": "astro build",
     "verify:output": "bun scripts/verify-output.ts",
     "lint:html": "bun scripts/lint-html.ts",
@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.6",
     "@types/node": "24.8.0",
     "deadhead": "0.4.0",

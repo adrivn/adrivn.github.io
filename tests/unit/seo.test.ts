@@ -211,6 +211,26 @@ test('sourceCode adds SoftwareSourceCode data for the configured repository', as
   }
 });
 
+test('article adds BlogPosting data dated on the publication day', async () => {
+  const setup = { ...context, siteName: 'Site', author };
+  const published = new Date('2026-12-08');
+  const post = await resolveSeo({ ...props, article: { published }, image: { src: 'share.png' } }, setup);
+  assert.deepEqual(graph(post.jsonLd)['@graph'], [{
+    '@type': 'BlogPosting', '@id': 'https://example.test/project/about/#article',
+    url: 'https://example.test/project/about/', mainEntityOfPage: 'https://example.test/project/about/',
+    headline: 'A page', description: 'A page description.', datePublished: '2026-12-08', inLanguage: 'en',
+    image: 'https://example.test/project/share.png', author: credit,
+  }]);
+  const generated = await resolveSeo({ ...props, article: { published } }, { ...setup, socialImages: true });
+  assert.equal(graph(generated.jsonLd)['@graph'][0]!['image'], generated.generatedImageUrl);
+  const bare = await resolveSeo({ ...props, article: { published }, image: false }, { ...context, siteName: 'Site' });
+  assert.deepEqual(Object.keys(graph(bare.jsonLd)['@graph'][0]!).filter(key => key === 'image' || key === 'author'), []);
+  assert.equal((await resolveSeo({ ...props, article: { published } }, { ...setup, mode: 'dev', site: undefined })).jsonLd, undefined);
+  for (const article of [null, 'yes', {}, { published: '2026-12-08' }, { published: new Date('not a date') }]) {
+    await assert.rejects(resolveSeo({ ...props, article } as unknown as LayoutProps, setup), /article/);
+  }
+});
+
 test('an unset author or repository is omitted and invalid identity fails', async () => {
   const anonymous = await resolveSeo({ ...props, home: true }, { ...context, siteName: 'Site' });
   assert.equal(anonymous.author, undefined);

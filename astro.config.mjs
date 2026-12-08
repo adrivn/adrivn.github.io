@@ -9,8 +9,8 @@ const indexing = createIndexing();
 
 // https://astro.build/config
 export default defineConfig({
-  // Set your production origin here, or pass --site when building.
-  // site: 'https://example.com',
+  // Production origin; override it for one build with --site.
+  site: 'https://adrianmont.es',
   // Add base only when deploying under a subpath.
   // Page URLs end in a slash, matching directory output on static hosts.
   trailingSlash: 'always',
