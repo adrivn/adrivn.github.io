@@ -15,7 +15,7 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   name: 'AM website',
-  author: { name: 'Adrian Montes', url: 'https://adrianmont.es/' },
+  author: { name: 'Adrian Montes', url: 'https://blog.adrianmont.es/' },
   license: 'MIT',
   socialImages: true,
 };

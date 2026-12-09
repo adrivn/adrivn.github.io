@@ -115,7 +115,7 @@ build command alone does not run the type checker or tests.
 
 ## Production URL
 
-`site` in `astro.config.mjs` holds the production origin, `https://adrianmont.es`.
+`site` in `astro.config.mjs` holds the production origin, `https://blog.adrianmont.es`.
 Change it there, or supply another origin with `--site`. Preserve the existing
 imports and integration order:
 
@@ -276,15 +276,15 @@ and the author:
 ```json
 {
   "@type": "BlogPosting",
-  "@id": "https://adrianmont.es/blog/hola-mundo/#article",
-  "url": "https://adrianmont.es/blog/hola-mundo/",
-  "mainEntityOfPage": "https://adrianmont.es/blog/hola-mundo/",
+  "@id": "https://blog.adrianmont.es/blog/hola-mundo/#article",
+  "url": "https://blog.adrianmont.es/blog/hola-mundo/",
+  "mainEntityOfPage": "https://blog.adrianmont.es/blog/hola-mundo/",
   "headline": "Hola, mundo",
   "description": "Primera entrada del blog.",
   "datePublished": "2026-12-08",
   "inLanguage": "es",
-  "image": "https://adrianmont.es/_social/<hash>.png",
-  "author": { "@type": "Person", "@id": "https://adrianmont.es/#person", "name": "Adrian Montes", "url": "https://adrianmont.es/" }
+  "image": "https://blog.adrianmont.es/_social/<hash>.png",
+  "author": { "@type": "Person", "@id": "https://blog.adrianmont.es/#person", "name": "Adrian Montes", "url": "https://blog.adrianmont.es/" }
 }
 ```
 
